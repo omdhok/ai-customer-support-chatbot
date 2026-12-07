@@ -38,6 +38,20 @@ if "session_id" not in st.session_state:
     st.session_state.messages = []
 
 with st.sidebar:
+    st.subheader("Settings")
+    groq_api_key = st.text_input(
+        "Enter your Groq API Key",
+        value=os.getenv("GROQ_API_KEY", ""),
+        type="password",
+    )
+    st.markdown("[Get a free API key here](https://console.groq.com/keys)")
+    if groq_api_key:
+        os.environ["GROQ_API_KEY"] = groq_api_key
+    else:
+        os.environ.pop("GROQ_API_KEY", None)
+    if API_URL:
+        st.caption("When using API_URL, set GROQ_API_KEY on the API server instead.")
+
     st.subheader("Session")
     st.code(st.session_state.session_id[:8])
     if st.button("New conversation"):
