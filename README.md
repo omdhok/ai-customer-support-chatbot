@@ -38,7 +38,7 @@ cp .env.example .env     # fill in your keys
 
 1. Create a free project at [supabase.com](https://supabase.com), run `supabase_schema.sql` in the SQL Editor.
 2. Get a free key at [console.groq.com](https://console.groq.com).
-3. Enter your Groq API key in the password-masked field in the app sidebar, or set it in `.env`.
+3. Enter your Groq API key, Supabase project URL, and Supabase key in the app's **Settings** sidebar, or set them in `.env`.
 4. Start the app:
 
 ```bash
@@ -62,7 +62,7 @@ GROQ_API_KEY = "..."
 SUPABASE_URL = "..."
 SUPABASE_KEY = "..."
 ```
-The key will also be prefilled in the app's password-masked sidebar field. To use the FastAPI server in production, host it on Render/Railway, set `GROQ_API_KEY` on that server, and add `API_URL` to Streamlit secrets.
+These settings will be prefilled from Streamlit secrets. To use the FastAPI server in production, host it on Render/Railway, configure `GROQ_API_KEY`, `SUPABASE_URL`, and `SUPABASE_KEY` on that server, and add `API_URL` to Streamlit secrets.
 
 ## Try these prompts
 - "Hi, I'm asha@example.com. What plan am I on?"

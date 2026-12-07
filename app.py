@@ -49,8 +49,31 @@ with st.sidebar:
         os.environ["GROQ_API_KEY"] = groq_api_key
     else:
         os.environ.pop("GROQ_API_KEY", None)
+
+    supabase_url = st.text_input(
+        "Supabase Project URL",
+        value=os.getenv("SUPABASE_URL", ""),
+        placeholder="https://your-project.supabase.co",
+    )
+    supabase_key = st.text_input(
+        "Supabase anon/service key",
+        value=os.getenv("SUPABASE_KEY", ""),
+        type="password",
+    )
+    st.markdown(
+        "[Find these in your Supabase project settings](https://supabase.com/dashboard)"
+    )
+    if supabase_url:
+        os.environ["SUPABASE_URL"] = supabase_url
+    else:
+        os.environ.pop("SUPABASE_URL", None)
+    if supabase_key:
+        os.environ["SUPABASE_KEY"] = supabase_key
+    else:
+        os.environ.pop("SUPABASE_KEY", None)
+
     if API_URL:
-        st.caption("When using API_URL, set GROQ_API_KEY on the API server instead.")
+        st.caption("When using API_URL, configure Groq and Supabase credentials on the API server.")
 
     st.subheader("Session")
     st.code(st.session_state.session_id[:8])
