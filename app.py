@@ -1,0 +1,63 @@
+"""Streamlit UI. Run: streamlit run app.py"""
+import os, uuid
+import requests
+import streamlit as st
+from dotenv import load_dotenv
+
+load_dotenv()
+# On Streamlit Cloud, secrets live in st.secrets - copy them into env vars
+try:
+    for k, v in st.secrets.items():
+        os.environ.setdefault(k, str(v))
+except Exception:
+    pass
+
+API_URL = os.getenv("API_URL")  # if set -> call FastAPI, else run logic directly
+
+def ask(session_id, message):
+    if API_URL:
+        r = requests.post(f"{API_URL}/chat",
+                          json={"session_id": session_id, "message": message}, timeout=60)
+        r.raise_for_status()
+        return r.json()
+    from backend.service import chat
+    return chat(session_id, message)
+
+st.set_page_config(page_title="Support Chatbot", page_icon="💬")
+st.title("💬 AI Customer Support")
+st.caption("Try: 'My email is asha@example.com, my app keeps crashing - please open a ticket'")
+
+if "session_id" not in st.session_state:
+    st.session_state.session_id = str(uuid.uuid4())
+    st.session_state.messages = []
+
+with st.sidebar:
+    st.subheader("Session")
+    st.code(st.session_state.session_id[:8])
+    if st.button("New conversation"):
+        st.session_state.clear()
+        st.rerun()
+
+for m in st.session_state.messages:
+    with st.chat_message(m["role"]):
+        st.write(m["content"])
+        for t in m.get("tools", []):
+            with st.expander(f"🔧 Tool used: {t['tool']}"):
+                st.json({"args": t["args"], "result": t["result"]})
+
+if prompt := st.chat_input("How can we help?"):
+    st.session_state.messages.append({"role": "user", "content": prompt})
+    with st.chat_message("user"):
+        st.write(prompt)
+    with st.chat_message("assistant"):
+        with st.spinner("Thinking..."):
+            try:
+                out = ask(st.session_state.session_id, prompt)
+            except Exception as e:
+                out = {"reply": f"Error: {e}", "tools_used": []}
+        st.write(out["reply"])
+        for t in out["tools_used"]:
+            with st.expander(f"🔧 Tool used: {t['tool']}"):
+                st.json({"args": t["args"], "result": t["result"]})
+    st.session_state.messages.append(
+        {"role": "assistant", "content": out["reply"], "tools": out["tools_used"]})
